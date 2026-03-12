@@ -1,0 +1,338 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мега Докс & Квесты</title>
+    <style>
+        :root {
+            --bg: #0d0d0d;
+            --panel: rgba(25, 25, 25, 0.98);
+            --accent: #333;
+            --error: #931a1a;
+            --success: #1a933c;
+            --text: #ffffff;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 420px;
+            height: 650px;
+            padding: 20px;
+            background: var(--panel);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 32px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.9);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2 {
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin: 15px 0;
+            background: linear-gradient(180deg, #fff 0%, #555 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .screens-container {
+            position: relative;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .screen {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.95);
+            transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+        }
+
+        .screen.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        /* Кнопки */
+        .btn-main {
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 16px;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn-main:hover { background: #444; transform: translateY(-2px); }
+        .btn-main.locked { background: var(--error) !important; animation: shake 0.3s; }
+        .btn-main.correct { background: var(--success) !important; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .btn-back {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #666;
+            margin-top: auto;
+        }
+        .btn-back:hover { color: #fff; border-color: #444; }
+
+        .content-area {
+            flex-grow: 1;
+            overflow-y: auto;
+            text-align: center;
+            padding: 10px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .info-row {
+            background: rgba(255,255,255,0.03);
+            margin: 5px 0;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: left;
+            opacity: 0;
+            animation: fadeIn 0.4s forwards;
+        }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        /* Специальные стили для викторины */
+        .quiz-q { margin-bottom: 20px; font-weight: bold; color: #aaa; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="screens-container">
+            
+            <div id="screen-main" class="screen active">
+                <h1>МЕГА ДОКС</h1>
+                <button class="btn-main" onclick="goToDox('варя')">Докс на Варю</button>
+                <button class="btn-main" onclick="goToDox('настя')">Докс на Настю</button>
+                <button class="btn-main" onclick="showScreen('screen-credit-names')">Взять кредит</button>
+                <button class="btn-main" onclick="showScreen('screen-walk')">Пойти гулять</button>
+                <button class="btn-main" onclick="startQuiz()">Викторина</button>
+                <button class="btn-main" onclick="showScreen('screen-mazelov')">Мазелов</button>
+                <button class="btn-main" onclick="showMsg('Бубылда', 'хз я не сделал ещё', 'screen-main')">Бубылда</button>
+                <button class="btn-main" onclick="showScreen('screen-hokage')">Ураган Хокаге</button>
+            </div>
+
+            <div id="screen-result" class="screen">
+                <h1 id="result-title">ДАННЫЕ</h1>
+                <div id="result-data" class="content-area"></div>
+                <button id="res-back-btn" class="btn-main btn-back">Назад</button>
+            </div>
+
+            <div id="screen-credit-names" class="screen">
+                <h1>КРЕДИТОВАНИЕ</h1>
+                <button class="btn-main" onclick="prepCredit('варя')">На Варю</button>
+                <button class="btn-main" onclick="prepCredit('настя')">На Настю</button>
+                <button class="btn-main btn-back" onclick="showScreen('screen-main')">Назад</button>
+            </div>
+
+            <div id="screen-product" class="screen">
+                <h2 id="product-title" style="font-size: 14px;"></h2>
+                <button class="btn-main" onclick="doCredit('Бейби Фокс')">Бейби Фокс</button>
+                <button class="btn-main" onclick="doCredit('Чудо')">Чудо</button>
+                <button class="btn-main" onclick="lockBtn(this)">Хз не придумал</button>
+                <button class="btn-main btn-back" onclick="showScreen('screen-credit-names')">Назад</button>
+            </div>
+
+            <div id="screen-walk" class="screen">
+                <h1>КУДА ПОЙДЕМ?</h1>
+                <button class="btn-main" onclick="lockBtn(this)">На заброшку</button>
+                <button class="btn-main" onclick="lockBtn(this)">На рельсы</button>
+                <button class="btn-main" onclick="showScreen('screen-walk-time')">В бомбоубежище</button>
+                <button class="btn-main btn-back" onclick="showScreen('screen-main')">Назад</button>
+            </div>
+
+            <div id="screen-walk-time" class="screen">
+                <h2>Во сколько времени пойти гулять?</h2>
+                <button class="btn-main" onclick="showMsg('ВРЕМЯ', 'Слишком рано', 'screen-walk-time')">6:00</button>
+                <button class="btn-main" onclick="showScreen('screen-bubylda-vstrecha')">12:00</button>
+                <button class="btn-main" onclick="showMsg('ВРЕМЯ', 'Не успеем', 'screen-walk-time')">16:00</button>
+                <button class="btn-main" onclick="showMsg('ВРЕМЯ', 'Мама сказала быть в 19:00, мы туда не пойдем', 'screen-walk-time')">18:00</button>
+                <button class="btn-main btn-back" onclick="showScreen('screen-walk')">Назад</button>
+            </div>
+
+            <div id="screen-bubylda-vstrecha" class="screen">
+                <div class="content-area">На входе в бомбоубежище вы увидели бубылду, хотите ли пойти туда?</div>
+                <button class="btn-main" onclick="showScreen('screen-bubylda-action')">ДА</button>
+                <button class="btn-main" onclick="lockBtn(this)">НЕТ</button>
+                <button class="btn-main btn-back" onclick="showScreen('screen-walk-time')">Назад</button>
+            </div>
+
+            <div id="screen-bubylda-action" class="screen">
+                <div class="content-area">Бубылда вас заметил, что будете делать?</div>
+                <button class="btn-main" onclick="showMsg('ОТВЕТ', 'Ни че', 'screen-bubylda-action')">ЧЕ</button>
+                <button class="btn-main" onclick="showMsg('ОШИБКА', 'Вы не успели, бубылда вас поймал', 'screen-bubylda-action')">Бежать</button>
+                <button class="btn-main" onclick="showMsg('ПОБЕДА', 'Бубылда афигел от вашего решения, и решил уйти, вы победили', 'screen-main')">НЕ</button>
+                <button class="btn-main btn-back" onclick="showScreen('screen-bubylda-vstrecha')">Назад</button>
+            </div>
+
+            <div id="screen-quiz" class="screen">
+                <h1 id="quiz-title">Вопрос 1</h1>
+                <div class="content-area" id="quiz-area"></div>
+                <button class="btn-main btn-back" onclick="showScreen('screen-main')">Назад</button>
+            </div>
+
+            <div id="screen-mazelov" class="screen">
+                <h1>МАЗЕЛОВ</h1>
+                <button class="btn-main" onclick="showMsg('ОШИБКА', 'сайт хз не работает чёт случилось наверное', 'screen-mazelov')">Мазелов</button>
+                <button class="btn-main" onclick="showMsg('ОШИБКА', 'сайт хз не работает чёт случилось наверное', 'screen-mazelov')">Че</button>
+                <button class="btn-main btn-back" onclick="showScreen('screen-main')">Назад</button>
+            </div>
+
+            <div id="screen-hokage" class="screen">
+                <div class="content-area">Что сказал ураган хокаге после слова "дамнепозуоыооыоц?"</div>
+                <button class="btn-main" onclick="showMsg('ОТВЕТ', 'не не хочу', 'screen-hokage')">бущь яблочко</button>
+                <button class="btn-main" onclick="showMsg('НЕПРАВИЛЬНО', 'неправильно, иди смотреть урагана хокаге', 'screen-hokage')">пойдёмте уже на капт</button>
+                <button class="btn-main btn-back" onclick="showScreen('screen-main')">Назад</button>
+            </div>
+
+            <div id="screen-msg" class="screen">
+                <h1 id="msg-head"></h1>
+                <div class="content-area" id="msg-body"></div>
+                <button id="msg-back-btn" class="btn-main btn-back">Назад</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let currentUser = "";
+        let quizStep = 0;
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function lockBtn(btn) {
+            btn.classList.add('locked');
+            setTimeout(() => btn.classList.remove('locked'), 400);
+        }
+
+        function showMsg(title, text, backId) {
+            document.getElementById('msg-head').innerText = title;
+            document.getElementById('msg-body').innerText = text;
+            document.getElementById('msg-back-btn').onclick = () => showScreen(backId);
+            showScreen('screen-msg');
+        }
+
+        // --- ЛОГИКА ДОКСА ---
+        function goToDox(name) {
+            const data = [
+                ["Имя", name], ["Фамилия", "да"], ["Адрес", "есть"], ["Папа", "есть"],
+                ["Мама", "есть"], ["Цвет волос", "хз не определился"],
+                ["Микрозайм на бейби Фокс", "конечно"], ["Что", "ь"], ["ы", "да"]
+            ];
+            renderData("ДОКС: " + name, data, 'screen-main');
+        }
+
+        function prepCredit(name) {
+            currentUser = name;
+            document.getElementById('product-title').innerText = `Выберите продукт на который ${name} взяла кредит`;
+            showScreen('screen-product');
+        }
+
+        function doCredit(prod) {
+            const data = [
+                ["Имя", currentUser], ["Дата", "32/02/0005"], ["Продукт", prod], ["Кредит", "Получен! ✅"]
+            ];
+            renderData("ЧЕК КРЕДИТА", data, 'screen-product');
+        }
+
+        function renderData(title, items, backId) {
+            const container = document.getElementById('result-data');
+            container.innerHTML = "";
+            document.getElementById('result-title').innerText = title;
+            items.forEach((item, i) => {
+                const row = document.createElement('div');
+                row.className = "info-row";
+                row.style.animationDelay = (i * 0.1) + "s";
+                row.innerHTML = `<small style="color:#555">${item[0]}:</small><br>${item[1]}`;
+                container.appendChild(row);
+            });
+            document.getElementById('res-back-btn').onclick = () => showScreen(backId);
+            showScreen('screen-result');
+        }
+
+        // --- ЛОГИКА ВИКТОРИНЫ ---
+        const quizData = [
+            { q: "Какая коллаба на кроссовках у wentero егболгарки?", a: ["Ислам", "Христианство", "Ничего из этого"], correct: 2 },
+            { q: "С помощью какого Ai был создан этот сайт?", a: ["Chat GPT", "Gemini", "Deepseek"], correct: 1 },
+            { q: "чего", a: ["Яблочко", "Ураган хокаге", "Мягкий знак"], correct: 1 }
+        ];
+
+        function startQuiz() {
+            quizStep = 0;
+            loadQuiz();
+            showScreen('screen-quiz');
+        }
+
+        function loadQuiz() {
+            const area = document.getElementById('quiz-area');
+            const data = quizData[quizStep];
+            document.getElementById('quiz-title').innerText = `Вопрос ${quizStep + 1}`;
+            area.innerHTML = `<div class="quiz-q">${data.q}</div>`;
+            
+            data.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "btn-main";
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    if (i === data.correct) {
+                        btn.classList.add('correct');
+                        setTimeout(() => {
+                            quizStep++;
+                            if (quizStep < quizData.length) loadQuiz();
+                            else showMsg("ПОЗДРАВЛЯЕМ", "Викторина пройдена!", "screen-main");
+                        }, 500);
+                    } else {
+                        lockBtn(btn);
+                    }
+                };
+                area.appendChild(btn);
+            });
+        }
+    </script>
+</body>
+</html>
